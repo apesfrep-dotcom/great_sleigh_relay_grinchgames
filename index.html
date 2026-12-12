@@ -120,6 +120,9 @@
   #fsBtn{position:absolute;right:80px;bottom:10px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font-size:26px;z-index:40}
 
   /* PIN + teacher panel */
+  #videoOv{background:#000;z-index:60;align-items:center;justify-content:center}
+  #introVid{width:1920px;height:1080px;background:#000}
+  #videoClose{position:absolute;right:24px;top:20px;font-size:26px;font-weight:800;padding:14px 26px;border-radius:30px;background:rgba(255,255,255,.85);color:#111;z-index:2}
   #pinOv{background:rgba(0,0,0,.75);align-items:center;justify-content:center}
   .pinBox{background:var(--paper);color:var(--ink);border-radius:20px;padding:30px 40px;text-align:center}
   .pinBox h3{margin:0 0 14px;font-size:34px}
@@ -229,6 +232,11 @@
     <div class="fstats" id="fstats"></div>
   </div>
 
+  <div class="overlay" id="videoOv">
+    <video id="introVid" src="assets/intro.mp4" controls playsinline preload="metadata"></video>
+    <button id="videoClose">✕ Close video</button>
+  </div>
+
   <div class="overlay" id="pinOv">
     <div class="pinBox">
       <h3>Teacher PIN</h3>
@@ -256,8 +264,9 @@
         <button class="pb" id="teacherWinBtn">🖥 Open this panel in its own window</button>
         <button class="pb red" id="resetBtn">⟲ Reset game</button>
       </div>
-      <div class="note" style="margin-top:14px">🖨 Printables (open in a new tab, then print):</div>
+      <div class="note" style="margin-top:14px">▶ Intro video &amp; 🖨 Printables (PDFs open in a new tab, then print):</div>
       <div class="pbtns" style="margin-top:6px">
+        <button class="pb green" id="introBtn">▶ Play intro video (on the TV)</button>
         <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">Stop Cards (8 pages, tape around the room)</a>
         <a class="pb" href="printables/crew-sheets.pdf" target="_blank" rel="noopener">Crew Sheets (print double-sided)</a>
         <a class="pb" href="printables/teacher-key.pdf" target="_blank" rel="noopener">Teacher Key</a>
@@ -532,11 +541,18 @@ $("resetBtn").onclick = () => { if(confirmTwice()){ const keep={muted:S.muted,pi
 let resetArm=0;
 function confirmTwice(){ const now=Date.now(); if(now-resetArm<4000){ resetArm=0; $("resetBtn").textContent="⟲ Reset game"; return true; }
   resetArm=now; $("resetBtn").textContent="Tap again to erase ALL progress"; setTimeout(()=>{ $("resetBtn").textContent="⟲ Reset game"; },4000); return false; }
+$("introBtn").onclick = () => { S.introReq = Date.now(); save(); if(!document.body.classList.contains("teacherMode")){ $("panelOv").classList.remove("on"); } };
+let introSeen = S.introReq || 0;
+function playIntro(){ const v=$("introVid"); $("videoOv").classList.add("on"); try{ v.currentTime=0; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
+function closeIntro(){ const v=$("introVid"); try{ v.pause(); }catch(e){} $("videoOv").classList.remove("on"); }
+$("videoClose").onclick = closeIntro;
+$("introVid").addEventListener("ended", closeIntro);
 $("teacherWinBtn").onclick = () => { try{ window.open(location.href.split("#")[0]+"#teacher","casefileTeacher","width=1500,height=860"); }catch(e){} };
 $("fsBtn").onclick = () => { const d=document.documentElement; try{ if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); }catch(e){} };
 
 /* ===== RENDER ===== */
 function renderAll(){
+  if(!document.body.classList.contains("teacherMode") && (S.introReq||0) !== introSeen){ introSeen = S.introReq||0; if(introSeen) playIntro(); }
   renderBoard();
   if($("sIdle").classList.contains("on")) renderIdle();
   if($("panelOv").classList.contains("on") || document.body.classList.contains("teacherMode")) renderPanel();
