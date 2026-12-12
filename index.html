@@ -48,7 +48,6 @@
   .idleBar{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:24px}
   .ib{font-size:28px;font-weight:900;padding:16px 34px;border-radius:40px;background:var(--pine);color:#fff;box-shadow:0 6px 0 #061710}
   .ib:active{transform:translateY(4px);box-shadow:0 2px 0 #061710}
-  #endBtn{background:var(--red);box-shadow:0 6px 0 var(--red2)}
   #finaleClose{margin-top:34px;font-size:28px;font-weight:800;padding:14px 30px;border-radius:30px;background:rgba(255,255,255,.9);color:#111}
   .pc.lockd{cursor:default}
   .team.done{background:var(--pine);color:var(--paper);border-color:var(--pine)}
@@ -185,7 +184,7 @@
     <div class="screen on" id="sIdle">
       <div class="prompt">Runner, tap your crew!</div>
       <div class="teams" id="teamGrid"></div>
-      <div class="idleBar"><button class="ib" id="howBtn">▶ How to Play</button><button class="ib" id="endBtn">🏁 Show the Ending</button></div>
+      <div class="idleBar"><button class="ib" id="howBtn">▶ How to Play</button></div>
     </div>
 
     <div class="screen" id="sEntry">
@@ -532,7 +531,6 @@ function renderPanel(){
 }
 $("editBtn").onclick = () => { editMode=!editMode; renderPanel(); };
 $("freezeBtn").onclick = () => { S.frozen=!S.frozen; save(); };
-$("endBtn").onclick = () => { S.finale=true; sDone(); save(); };
 $("finaleClose").onclick = () => { S.finale=false; save(); };
 $("howBtn").onclick = () => { sClick(); playIntro(); };
 $("muteBtn").onclick = () => { S.muted=!S.muted; save(); };
