@@ -26,7 +26,7 @@
   #terminal::before{content:"";position:absolute;inset:0;background:
     repeating-linear-gradient(0deg,transparent 0 37px,rgba(29,26,22,.05) 37px 38px);pointer-events:none}
   .tabhead{height:92px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 34px}
-  .tabhead .t1{font-size:22px;letter-spacing:.35em;opacity:.9}
+  .tabhead .t1{font-size:19px;letter-spacing:.22em;opacity:.9}
   .tabhead .t2{font-size:40px;font-weight:800;letter-spacing:.04em}
   .screen{position:absolute;inset:92px 0 0 0;padding:30px 40px;display:none}
   .screen.on{display:block}
@@ -45,6 +45,12 @@
   .team.locked{background:#efe6d2;border-style:dashed;box-shadow:none;opacity:.8}
   .team.locked .st{color:var(--red)}
   .team.locked .rn{background:var(--red)}
+  .idleBar{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:24px}
+  .ib{font-size:28px;font-weight:900;padding:16px 34px;border-radius:40px;background:var(--pine);color:#fff;box-shadow:0 6px 0 #061710}
+  .ib:active{transform:translateY(4px);box-shadow:0 2px 0 #061710}
+  #endBtn{background:var(--red);box-shadow:0 6px 0 var(--red2)}
+  #finaleClose{margin-top:34px;font-size:28px;font-weight:800;padding:14px 30px;border-radius:30px;background:rgba(255,255,255,.9);color:#111}
+  .pc.lockd{cursor:default}
   .team.done{background:var(--pine);color:var(--paper);border-color:var(--pine)}
   .team.done .st{color:var(--gold)}
   .stamp{position:absolute;top:18px;right:-8px;transform:rotate(14deg);border:5px solid var(--red);color:var(--red);
@@ -115,8 +121,11 @@
   #finale h2{font-size:52px;margin:14px 0 30px}
   #finale .verdict{background:var(--paper);color:var(--ink);border-radius:20px;padding:34px 54px;max-width:1300px;font-size:46px;font-weight:700;line-height:1.35}
   #finale .fstats{margin-top:30px;font-size:34px;font-weight:700;color:var(--mint)}
-  #lockBtn.holding{background:var(--gold);color:var(--ink);transform:scale(1.3);transition:transform 1.5s linear,background 1.5s}
-  #lockBtn{position:absolute;right:14px;bottom:10px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font-size:26px;z-index:40}
+  #lockBtn{position:relative;overflow:hidden;height:52px;padding:0 20px;border-radius:30px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.7);color:#fff;font-size:20px;font-weight:800;letter-spacing:.04em}
+  #lockBtn .lbl{position:relative;z-index:1}
+  #lockBtn .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold)}
+  #lockBtn.holding .fill{width:100%;transition:width 1.5s linear}
+  #lockBtn.holding{color:var(--ink)}
   #fsBtn{position:absolute;right:80px;bottom:10px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font-size:26px;z-index:40}
 
   /* PIN + teacher panel */
@@ -137,13 +146,18 @@
   .pgrid th{font-size:19px;text-align:center;padding:2px 4px}
   .pgrid td{text-align:center}
   .pgrid td.tl{font-weight:900;font-size:26px;text-align:left;padding-right:10px}
-  .pc{width:160px;height:46px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-size:20px;font-weight:800;color:var(--ink);line-height:1;position:relative;white-space:nowrap}
+  .pc{width:160px;height:58px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-size:20px;font-weight:800;color:var(--ink);line-height:1;position:relative;white-space:nowrap}
   .pc.c{background:#d6f2e1}
   .pc .star{font-size:26px;color:#b9b2a3;margin-right:6px;vertical-align:-3px}
   .pc.s .star{color:#d49a00}
   .pc.s{background:#fff4cf;border-color:#d49a00}
   .pc.lock{opacity:.35}
   .pc .tries{position:absolute;right:5px;top:3px;font-size:14px;color:var(--red);font-weight:800}
+  .prow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+  .plab{width:110px;font-weight:900;font-size:20px;letter-spacing:.12em;color:var(--red2)}
+  .crewset{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;padding:4px 6px;background:#fff}
+  .crewset .pb{border:none;background:var(--paper2);padding:6px 16px;font-size:26px}
+  .crewset span{font-weight:900;font-size:22px;min-width:110px;text-align:center}
   .pbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
   .pb{text-decoration:none;display:inline-block;font-size:22px;font-weight:800;padding:12px 22px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
   .pb.red{background:var(--red);border-color:var(--red);color:#fff}
@@ -166,11 +180,12 @@
   <div id="snow"></div>
 
   <div id="terminal">
-    <div class="tabhead"><span class="t1 mono">THE GREAT SLEIGH RELAY</span><span class="t2">LOADING DOCK</span></div>
+    <div class="tabhead"><span class="t1 mono">THE GREAT SLEIGH RELAY</span><button id="lockBtn" title="Teacher: press and hold"><span class="fill"></span><span class="lbl">⚙ TEACHER · hold 2 sec</span></button><span class="t2">LOADING DOCK</span></div>
 
     <div class="screen on" id="sIdle">
       <div class="prompt">Runner, tap your crew!</div>
       <div class="teams" id="teamGrid"></div>
+      <div class="idleBar"><button class="ib" id="howBtn">▶ How to Play</button><button class="ib" id="endBtn">🏁 Show the Ending</button></div>
     </div>
 
     <div class="screen" id="sEntry">
@@ -222,7 +237,6 @@
   </div>
 
   <button id="fsBtn" title="Full screen">⛶</button>
-  <button id="lockBtn" title="Teacher: press and hold">⚙</button>
 
   <div class="overlay" id="freeze"><h1>FREEZE!</h1><p>Sleigh crews, eyes on your teacher.</p></div>
   <div class="overlay" id="finale">
@@ -230,6 +244,7 @@
     <h2>The sleigh made it all the way down the mountain.</h2>
     <div class="verdict">One last question for every crew: What lesson does this story teach us?<br>Talk it over. Be ready to prove it with evidence from the story.</div>
     <div class="fstats" id="fstats"></div>
+    <button id="finaleClose">✕ Back to the game</button>
   </div>
 
   <div class="overlay" id="videoOv">
@@ -251,28 +266,25 @@
       <button class="closeX" id="panelClose">✕</button>
       <div class="ph">
         <div><h2>Teacher Panel</h2>
-          <div class="note" id="pnote">Tap a ★ to award a Proof Note star. Red numbers = wrong tries.</div></div>
+          <div class="note" id="pnote"></div></div>
       </div>
       <table class="pgrid" id="pgrid"></table>
-      <div class="pbtns">
-        <button class="pb" id="editBtn">✎ Fix progress: OFF</button>
-        <button class="pb" id="freezeBtn">❄ Freeze screen</button>
-        <button class="pb green" id="finaleBtn">♥ Show finale</button>
+      <div class="prow"><span class="plab">SET UP</span>
+        <span class="crewset"><button class="pb" id="teamsMinus">−</button><span id="teamsLbl">8 crews</span><button class="pb" id="teamsPlus">+</button></span>
+        <button class="pb" id="lockSetBtn">⏱ Wrong answer: stuck 60s</button>
         <button class="pb" id="muteBtn">🔊 Sound on</button>
-        <button class="pb" id="teamsMinus" style="padding:16px 18px">−</button><button class="pb on" id="teamsLbl" style="pointer-events:none">8 crews</button><button class="pb" id="teamsPlus" style="padding:16px 18px">+</button>
-        <button class="pb" id="lockSetBtn">⏱ Wrong-answer lockout: 60s</button>
-        <button class="pb" id="teacherWinBtn">🖥 Open this panel in its own window</button>
         <button class="pb red" id="resetBtn">⟲ Reset game</button>
       </div>
-      <div class="note" style="margin-top:14px">▶ Intro video &amp; 🖨 Printables (PDFs open in a new tab, then print):</div>
-      <div class="pbtns" style="margin-top:6px">
-        <button class="pb green" id="introBtn">▶ Play intro video (on the TV)</button>
-        <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">Stop Cards (8 pages, tape around the room)</a>
-        <a class="pb" href="printables/crew-sheets.pdf" target="_blank" rel="noopener">Crew Sheets (print double-sided)</a>
-        <a class="pb" href="printables/teacher-key.pdf" target="_blank" rel="noopener">Teacher Key</a>
+      <div class="prow"><span class="plab">PLAY</span>
+        <button class="pb" id="freezeBtn">❄ Freeze screen</button>
+        <button class="pb" id="editBtn">✎ Fix progress: OFF</button>
       </div>
-      <div class="note" style="margin-top:14px">Crew sizes (runner numbers cycle through these):</div>
-      <div class="sizes" id="sizes"></div>
+      <div class="prow"><span class="plab">PRINT</span>
+        <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">🖨 Stop Cards</a>
+        <a class="pb" href="printables/crew-sheets.pdf" target="_blank" rel="noopener">🖨 Crew Sheets (2-sided)</a>
+        <a class="pb" href="printables/teacher-key.pdf" target="_blank" rel="noopener">🖨 Teacher Key</a>
+        <button class="pb" id="teacherWinBtn">🖥 Open panel on the laptop screen</button>
+      </div>
     </div>
   </div>
 </div>
@@ -296,7 +308,7 @@ const MAXT = 8, NS = 8, PIN_DEFAULT = "2580", KEY = "sleigh-relay-v1";
 /* ===== STATE (saved in this browser, shared with the teacher window) ===== */
 function fresh(){
   const teams = {};
-  for(let t=1;t<=MAXT;t++) teams[t] = {size:4, cracked:{}, stars:{}, tries:{}, runner:1};
+  for(let t=1;t<=MAXT;t++) teams[t] = {cracked:{}, stars:{}, tries:{}};
   return {teams, teamCount:8, frozen:false, finale:false, muted:false, pin:PIN_DEFAULT, rev:0, subs:0};
 }
 let S = load();
@@ -310,10 +322,10 @@ const current = t => route(t).find(n => !S.teams[t].cracked[n]) || null;
 const lockSecs = () => (S.lockSecs ?? 60);
 const lockLeft = t => { const T=S.teams[t]; if(!T.lockUntil) return 0; return Math.max(0, T.lockUntil - Date.now()); };
 const crackedCount = t => Object.values(S.teams[t].cracked).filter(Boolean).length;
-const starCount = t => Object.values(S.teams[t].stars).filter(Boolean).length;
+const starCount = t => 0;
 const nt = () => Math.min(MAXT, Math.max(2, S.teamCount||8));
 const totals = () => { let c=0,s=0; for(let t=1;t<=nt();t++){ c+=crackedCount(t); s+=starCount(t);} return {c,s}; };
-const pct = () => { const {c,s} = totals(); if(c>=nt()*NS) return 100; return Math.min(99, Math.round(100*(c + 0.5*s)/(nt()*NS))); };
+const pct = () => { const {c} = totals(); if(c>=nt()*NS) return 100; return Math.min(99, Math.round(100*c/(nt()*NS))); };
 
 /* ===== SOUND (generated, no files) ===== */
 let AC=null;
@@ -353,7 +365,7 @@ function renderIdle(){
     b.className = "team" + (cur ? "" : " done") + (lk ? " locked" : "");
     b.innerHTML = cur
       ? (lk ? `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">STUCK IN THE SNOW</span><span class="rn">${Math.ceil(lk/1000)}s</span>`
-            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur}</span><span class="rn">Runner #${S.teams[t].runner}</span>`)
+            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur}</span>`)
       : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">ALL 8 LOADED</span><div class="stamp">HOME</div>`;
     b.onclick = () => { if(cur && lockLeft(t)){ sNo(); lineMsg(t); return; } sClick(); if(cur) openEntry(t); else doneMsg(t); };
     g.appendChild(b);
@@ -401,7 +413,6 @@ function submit(){
   clearInterval(eTimer);
   const {t,n,val} = E, T = S.teams[t], ok = val === CODES[t][n];
   S.subs = (S.subs||0) + 1;
-  T.runner = (T.runner % T.size) + 1;           // next trip = next runner
   const box = $("resultBox");
   if(ok){
     T.cracked[n] = true; save();
@@ -411,8 +422,7 @@ function submit(){
       box.innerHTML = `<div class="bigstamp ok stamped">LOADED!</div>
         <h3>Crew ${t} loaded Stop ${n} onto the sleigh!</h3>
         <div class="nextSt">Next: Stop ${nx}</div>
-        ${ev ? `<p>Proof Note done? Your teacher can award a ★ bonus star.</p>` : ``}
-        <p>Next trip: <b>Runner #${T.runner}</b></p>`;
+`;
     } else {
       sDone();
       box.innerHTML = `<div class="bigstamp ok stamped">ALL 8 LOADED!</div>
@@ -425,7 +435,7 @@ function submit(){
     box.innerHTML = `<div class="bigstamp no stamped">SNOWDRIFT!</div>
       <h3>Stuck! Take this hint back to your crew:</h3>
       <div class="hintBox">${HINTS[n]}</div>
-      <p style="margin-top:22px"><b>Crew ${t} is stuck for ${lockSecs()} seconds,</b> then BACK of the line. Next trip: <b>Runner #${T.runner}</b></p>
+      <p style="margin-top:22px"><b>Crew ${t} is stuck for ${lockSecs()} seconds,</b> then BACK of the line.</p>
       <p style="font-size:26px;color:var(--gray)">Forgot the hint? Tap your crew's button to see it again.</p>`;
   }
   E=null; show("sResult");
@@ -460,18 +470,17 @@ function renderBoard(){
   const td=$("trailDone"); td.style.strokeDasharray = L_; td.style.strokeDashoffset = L_*(1-p/100);
   $("miniHeart").style.transform = `scale(${0.6 + 0.5*p/100})`;
   $("heartPct").textContent = p + "%";
-  $("heartLbl").textContent = `${c} of ${nt()*NS} presents home · ★ ${s} proof star${s===1?"":"s"}`;
+  $("heartLbl").textContent = `${c} of ${nt()*NS} presents home`;
   const r = $("rows"); r.innerHTML = "";
   for(let t=1;t<=nt();t++){
     const row = document.createElement("div"); row.className="row";
     let cells = ""; for(let n=1;n<=NS;n++) cells += `<div class="cell${S.teams[t].cracked[n]?" c":""}">${n}</div>`;
-    const k = starCount(t);
-    row.innerHTML = `<div class="lab">Crew ${t}</div><div class="cells">${cells}</div><div class="stars">${k?"★".repeat(k):""}</div>`;
+    row.innerHTML = `<div class="lab">Crew ${t}</div><div class="cells">${cells}</div>`;
     r.appendChild(row);
   }
   $("freeze").classList.toggle("on", !!S.frozen);
   $("finale").classList.toggle("on", !!S.finale);
-  $("fstats").textContent = `${c} presents home · ★ ${s} proof stars`;
+  $("fstats").textContent = `${c} presents home!`;
 }
 
 /* ===== TEACHER PIN ===== */
@@ -493,55 +502,48 @@ let editMode=false;
 function openPanel(){ renderPanel(); $("panelOv").classList.add("on"); }
 $("panelClose").onclick = () => $("panelOv").classList.remove("on");
 function renderPanel(){
-  let h = `<tr><th></th>${STATIONS.map(s=>`<th>Stop ${s[0]}<br><span style="font-weight:600;font-size:15px">${s[1]}</span></th>`).join("")}<th>Runner</th></tr>`;
+  let h = `<tr><th></th>${STATIONS.map(s=>`<th>Stop ${s[0]}<br><span style="font-weight:600;font-size:15px">${s[1]}</span></th>`).join("")}</tr>`;
   for(let t=1;t<=nt();t++){
     const T=S.teams[t];
     h += `<tr><td class="tl">Crew ${t}</td>`;
     for(let n=1;n<=NS;n++){
-      const ev=STATIONS[n-1][3], c=!!T.cracked[n], s=!!T.stars[n], tr=T.tries[n]||0;
+      const c=!!T.cracked[n], tr=T.tries[n]||0;
       const lab = c ? "✓ loaded" : (current(t)===n ? "▶ here" : "–");
-      h += `<td><button class="pc${c?" c":""}${ev&&s?" s":""}" data-t="${t}" data-n="${n}">
-        ${tr?`<span class="tries">${tr}✗</span>`:""}${ev?`<span class="star">★</span>`:""}${lab}</button></td>`;
+      h += `<td><button class="pc${c?" c":""}${editMode?"":" lockd"}" data-t="${t}" data-n="${n}">
+        ${tr?`<span class="tries">${tr}✗</span>`:""}${lab}</button></td>`;
     }
-    h += `<td style="font-weight:800;font-size:22px">#${T.runner}</td></tr>`;
+    h += `</tr>`;
   }
   $("pgrid").innerHTML = h;
   $("pgrid").querySelectorAll(".pc").forEach(b => b.onclick = () => {
     const t=+b.dataset.t, n=+b.dataset.n, T=S.teams[t];
-    if(editMode){ T.cracked[n]=!T.cracked[n]; if(!T.cracked[n]) T.stars[n]=false; }
-    else if(STATIONS[n-1][3]){ T.stars[n]=!T.stars[n]; if(T.stars[n]) sYes(); }
+    if(!editMode) return;
+    T.cracked[n]=!T.cracked[n];
     save();
   });
   $("editBtn").textContent = "✎ Fix progress: " + (editMode?"ON (tap a box to load / unload)":"OFF");
   $("editBtn").classList.toggle("on", editMode);
   $("pnote").textContent = editMode ? "Fix mode: tap any box to mark it loaded or not loaded." :
-    "Tap a ★ box to award (or remove) a Proof Note star. Red numbers = wrong tries.";
+    "Where every crew is. Red numbers = wrong tries. To change a box, turn on Fix progress.";
   $("freezeBtn").textContent = S.frozen ? "▶ Unfreeze screen" : "❄ Freeze screen";
-  $("finaleBtn").textContent = S.finale ? "✕ Hide finale" : "♥ Show finale";
   $("muteBtn").textContent = S.muted ? "🔇 Sound off" : "🔊 Sound on";
   $("teamsLbl").textContent = `${nt()} crews playing`;
-  $("lockSetBtn").textContent = `⏱ Wrong-answer lockout: ${lockSecs()}s`;
-  const sz=$("sizes"); sz.innerHTML="";
-  for(let t=1;t<=nt();t++){ const d=document.createElement("div"); d.className="sz";
-    d.innerHTML=`Crew ${t}: <button>−</button><span>${S.teams[t].size}</span><button>+</button>`;
-    const [m,p]=d.querySelectorAll("button");
-    m.onclick=()=>{ const T=S.teams[t]; T.size=Math.max(2,T.size-1); if(T.runner>T.size) T.runner=1; save(); };
-    p.onclick=()=>{ const T=S.teams[t]; T.size=Math.min(6,T.size+1); save(); };
-    sz.appendChild(d); }
+  $("lockSetBtn").textContent = `⏱ Wrong answer: stuck ${lockSecs()}s`;
 }
 $("editBtn").onclick = () => { editMode=!editMode; renderPanel(); };
 $("freezeBtn").onclick = () => { S.frozen=!S.frozen; save(); };
-$("finaleBtn").onclick = () => { S.finale=!S.finale; if(S.finale) sDone(); save(); };
+$("endBtn").onclick = () => { S.finale=true; sDone(); save(); };
+$("finaleClose").onclick = () => { S.finale=false; save(); };
+$("howBtn").onclick = () => { sClick(); playIntro(); };
 $("muteBtn").onclick = () => { S.muted=!S.muted; save(); };
 $("teamsMinus").onclick = () => { S.teamCount = Math.max(2, nt()-1); save(); };
 $("teamsPlus").onclick = () => { S.teamCount = Math.min(MAXT, nt()+1); save(); };
 $("lockSetBtn").onclick = () => { const o=[0,30,60,90,120]; S.lockSecs = o[(o.indexOf(lockSecs())+1)%o.length]; save(); };
-$("resetBtn").onclick = () => { if(confirmTwice()){ const keep={muted:S.muted,pin:S.pin,lockSecs:S.lockSecs,teamCount:S.teamCount, sizes:Object.fromEntries(Object.entries(S.teams).map(([k,v])=>[k,v.size]))};
-  S=fresh(); S.muted=keep.muted; S.pin=keep.pin; S.lockSecs=keep.lockSecs; S.teamCount=keep.teamCount; for(const k in keep.sizes) S.teams[k].size=keep.sizes[k]; save(); } };
+$("resetBtn").onclick = () => { if(confirmTwice()){ const keep={muted:S.muted,pin:S.pin,lockSecs:S.lockSecs,teamCount:S.teamCount};
+  S=fresh(); S.muted=keep.muted; S.pin=keep.pin; S.lockSecs=keep.lockSecs; S.teamCount=keep.teamCount; save(); } };
 let resetArm=0;
 function confirmTwice(){ const now=Date.now(); if(now-resetArm<4000){ resetArm=0; $("resetBtn").textContent="⟲ Reset game"; return true; }
   resetArm=now; $("resetBtn").textContent="Tap again to erase ALL progress"; setTimeout(()=>{ $("resetBtn").textContent="⟲ Reset game"; },4000); return false; }
-$("introBtn").onclick = () => { S.introReq = Date.now(); save(); if(!document.body.classList.contains("teacherMode")){ $("panelOv").classList.remove("on"); } };
 let introSeen = S.introReq || 0;
 function playIntro(){ const v=$("introVid"); $("videoOv").classList.add("on"); try{ v.currentTime=0; const pr=v.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
 function closeIntro(){ const v=$("introVid"); try{ v.pause(); }catch(e){} $("videoOv").classList.remove("on"); }
