@@ -283,6 +283,7 @@
         <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">🖨 Stop Cards</a>
         <a class="pb" href="printables/crew-sheets.pdf" target="_blank" rel="noopener">🖨 Crew Sheets (2-sided)</a>
         <a class="pb" href="printables/teacher-key.pdf" target="_blank" rel="noopener">🖨 Teacher Key</a>
+        <a class="pb" href="printables/stop-signs.pdf" target="_blank" rel="noopener">🖨 Stop Signs</a>
         <button class="pb" id="teacherWinBtn">🖥 Open panel on the laptop screen</button>
       </div>
     </div>
@@ -291,7 +292,7 @@
 
 <script>
 /* ===== DATA (generated from the same file as the printed team sheets) ===== */
-const CODES = {"1": {"1": "782", "2": "92", "3": "78", "4": "93856", "5": "31", "6": "849", "7": "36", "8": "8647"}, "2": {"1": "437", "2": "51", "3": "43", "4": "35624", "5": "85", "6": "679", "7": "71", "8": "1497"}, "3": {"1": "125", "2": "84", "3": "19", "4": "56793", "5": "42", "6": "428", "7": "49", "8": "6857"}, "4": {"1": "839", "2": "71", "3": "54", "4": "65382", "5": "32", "6": "687", "7": "16", "8": "6839"}, "5": {"1": "593", "2": "37", "3": "52", "4": "32148", "5": "96", "6": "641", "7": "58", "8": "1976"}, "6": {"1": "172", "2": "58", "3": "62", "4": "73864", "5": "28", "6": "726", "7": "28", "8": "1493"}, "7": {"1": "924", "2": "41", "3": "79", "4": "79214", "5": "65", "6": "782", "7": "17", "8": "4751"}, "8": {"1": "274", "2": "13", "3": "12", "4": "45796", "5": "27", "6": "289", "7": "25", "8": "2586"}};
+const CODES = {"1": {"1": "136", "2": "32", "3": "13", "4": "56917", "5": "75", "6": "381", "7": "39", "8": "5476"}, "2": {"1": "844", "2": "93", "3": "24", "4": "38299", "5": "58", "6": "838", "7": "58", "8": "1466"}, "3": {"1": "855", "2": "45", "3": "72", "4": "24898", "5": "77", "6": "518", "7": "11", "8": "8211"}, "4": {"1": "791", "2": "76", "3": "79", "4": "84365", "5": "29", "6": "189", "7": "52", "8": "8316"}, "5": {"1": "599", "2": "19", "3": "46", "4": "36755", "5": "74", "6": "515", "7": "37", "8": "1733"}, "6": {"1": "655", "2": "74", "3": "75", "4": "63525", "5": "44", "6": "134", "7": "55", "8": "7188"}, "7": {"1": "825", "2": "84", "3": "97", "4": "78234", "5": "53", "6": "748", "7": "65", "8": "4753"}, "8": {"1": "166", "2": "87", "3": "19", "4": "45166", "5": "73", "6": "343", "7": "67", "8": "4388"}};
 const STATIONS = [[1, "Summit Lookout", "Character", true], [2, "Snowy Ridge", "Setting", false], [3, "Icicle Bridge", "Problem", true], [4, "Switchback Trail", "Sequence + turning point", false], [5, "Pine Tree Pass", "Problem and solution", true], [6, "Frozen Pond", "Character and author's purpose", true], [7, "Town Gate", "Theme + evidence", false], [8, "Cocoa Cabin (Bonus)", "Book + holiday trivia", false]];   // [n, title, skill, evidence]
 const HINTS = {
   1:"At least one answer is off. Q1: look for a FEELING, not a place or a later event. Q2: why would a disguise help? Q3: check the direction of the change.",
@@ -366,7 +367,7 @@ function renderIdle(){
     if(cur) b.style.backgroundImage = lk ? `linear-gradient(rgba(20,30,45,.72), rgba(20,30,45,.72)), url(assets/stops/stop${cur}.jpg)` : `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.05) 40%, rgba(0,0,0,.7)), url(assets/stops/stop${cur}.jpg)`;
     b.innerHTML = cur
       ? (lk ? `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">STUCK IN THE SNOW</span><span class="rn">${Math.ceil(lk/1000)}s</span>`
-            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur} · ${STATIONS[cur-1][1].replace(" (Bonus)","")}</span>`)
+            : `<span class="tn">CREW ${["★","●","▲"][(t-1)%3]}</span><span class="big">${t}</span><span class="st">Stop ${cur} · ${STATIONS[cur-1][1].replace(" (Bonus)","")}</span>`)
       : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">ALL 8 LOADED</span><div class="stamp">HOME</div>`;
     b.onclick = () => { if(cur && lockLeft(t)){ sNo(); lineMsg(t); return; } sClick(); if(cur) openEntry(t); else doneMsg(t); };
     g.appendChild(b);
@@ -380,7 +381,7 @@ function openEntry(t){
   E = {t, n, len, val:""};
   $("eTeam").textContent = t;
   $("eTitle").textContent = `Stop ${n} · ${st[1]}`;
-  $("eSkill").textContent = st[2];
+  $("eSkill").textContent = `Use your ${["STAR ★","CIRCLE ●","TRIANGLE ▲"][(t-1)%3]} card  ·  ${st[2]}`;
   $("entryTop").style.backgroundImage = `linear-gradient(90deg, rgba(10,20,30,.75), rgba(10,20,30,.25)), url(assets/stops/stop${n}.jpg)`;
   $("eLabel").textContent = `Type your crew's ${len}-number code`;
   $("eDots").classList.toggle("small", len>4);
