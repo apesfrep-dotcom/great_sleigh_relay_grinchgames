@@ -112,9 +112,6 @@
   /* overlays */
   .overlay{position:absolute;inset:0;display:none;z-index:50}
   .overlay.on{display:flex}
-  #freeze{background:rgba(7,21,16,.94);flex-direction:column;align-items:center;justify-content:center;color:#fff}
-  #freeze h1{font-size:190px;margin:0;letter-spacing:.06em;color:var(--gold)}
-  #freeze p{font-size:56px;margin:10px 0 0;font-weight:700}
   #finale{background:radial-gradient(circle at 50% 40%,#2a5c46,#0a1d16 70%);flex-direction:column;align-items:center;justify-content:center;text-align:center}
   #finale h1{font-size:120px;margin:0;color:var(--gold);letter-spacing:.05em}
   #finale h2{font-size:52px;margin:14px 0 30px}
@@ -237,7 +234,6 @@
 
   <button id="fsBtn" title="Full screen">⛶</button>
 
-  <div class="overlay" id="freeze"><h1>FREEZE!</h1><p>Sleigh crews, eyes on your teacher.</p></div>
   <div class="overlay" id="finale">
     <h1>THE GIFTS ARE HOME!</h1>
     <h2>The sleigh made it all the way down the mountain.</h2>
@@ -272,11 +268,8 @@
         <span class="crewset"><button class="pb" id="teamsMinus">−</button><span id="teamsLbl">8 crews</span><button class="pb" id="teamsPlus">+</button></span>
         <button class="pb" id="lockSetBtn">⏱ Wrong answer: stuck 60s</button>
         <button class="pb" id="muteBtn">🔊 Sound on</button>
-        <button class="pb red" id="resetBtn">⟲ Reset game</button>
-      </div>
-      <div class="prow"><span class="plab">PLAY</span>
-        <button class="pb" id="freezeBtn">❄ Freeze screen</button>
         <button class="pb" id="editBtn">✎ Fix progress: OFF</button>
+        <button class="pb red" id="resetBtn">⟲ Reset game</button>
       </div>
       <div class="prow"><span class="plab">PRINT</span>
         <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">🖨 Stop Cards</a>
@@ -308,7 +301,7 @@ const MAXT = 8, NS = 8, PIN_DEFAULT = "2580", KEY = "sleigh-relay-v1";
 function fresh(){
   const teams = {};
   for(let t=1;t<=MAXT;t++) teams[t] = {cracked:{}, stars:{}, tries:{}};
-  return {teams, teamCount:8, frozen:false, finale:false, muted:false, pin:PIN_DEFAULT, rev:0, subs:0};
+  return {teams, teamCount:8, finale:false, muted:false, pin:PIN_DEFAULT, rev:0, subs:0};
 }
 let S = load();
 function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.teams) return j; }catch(e){} return fresh(); }
@@ -477,7 +470,6 @@ function renderBoard(){
     row.innerHTML = `<div class="lab">Crew ${t}</div><div class="cells">${cells}</div>`;
     r.appendChild(row);
   }
-  $("freeze").classList.toggle("on", !!S.frozen);
   $("finale").classList.toggle("on", !!S.finale);
   $("fstats").textContent = `${c} presents home!`;
 }
@@ -524,13 +516,11 @@ function renderPanel(){
   $("editBtn").classList.toggle("on", editMode);
   $("pnote").textContent = editMode ? "Fix mode: tap any box to mark it loaded or not loaded." :
     "Where every crew is. Red numbers = wrong tries. To change a box, turn on Fix progress.";
-  $("freezeBtn").textContent = S.frozen ? "▶ Unfreeze screen" : "❄ Freeze screen";
   $("muteBtn").textContent = S.muted ? "🔇 Sound off" : "🔊 Sound on";
   $("teamsLbl").textContent = `${nt()} crews playing`;
   $("lockSetBtn").textContent = `⏱ Wrong answer: stuck ${lockSecs()}s`;
 }
 $("editBtn").onclick = () => { editMode=!editMode; renderPanel(); };
-$("freezeBtn").onclick = () => { S.frozen=!S.frozen; save(); };
 $("finaleClose").onclick = () => { S.finale=false; save(); };
 $("howBtn").onclick = () => { sClick(); playIntro(); };
 $("muteBtn").onclick = () => { S.muted=!S.muted; save(); };
