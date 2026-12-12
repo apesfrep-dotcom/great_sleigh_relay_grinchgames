@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Great Sleigh Relay · Loading Dock</title>
+<style>
+  :root{
+    --pine:#0f2a20; --pine2:#163a2c; --pine3:#1f4c3a; --mint:#9fe0b8;
+    --paper:#f6efe0; --paper2:#e9dfc8; --ink:#1d1a16; --red:#c8312f; --red2:#8f1f1d;
+    --gold:#f2c14e; --gray:#6d6a62;
+  }
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#071510;overflow:hidden;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif}
+  #stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:0 0;
+    background:radial-gradient(ellipse at 30% 20%,var(--pine3),var(--pine) 60%,#0a1d16);color:var(--paper);overflow:hidden}
+  .mono{font-family:"Courier New",Courier,monospace;letter-spacing:.06em}
+  button{font-family:inherit;cursor:pointer;border:none}
+  /* snow */
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.35;pointer-events:none;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(1120px) translateX(40px)}}
+
+  /* layout */
+  #terminal{position:absolute;left:40px;top:36px;width:1180px;height:1008px;background:var(--paper);color:var(--ink);
+    border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+  #terminal::before{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(0deg,transparent 0 37px,rgba(29,26,22,.05) 37px 38px);pointer-events:none}
+  .tabhead{height:92px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+  .tabhead .t1{font-size:22px;letter-spacing:.35em;opacity:.9}
+  .tabhead .t2{font-size:40px;font-weight:800;letter-spacing:.04em}
+  .screen{position:absolute;inset:92px 0 0 0;padding:30px 40px;display:none}
+  .screen.on{display:block}
+
+  /* idle: team grid */
+  .prompt{font-size:44px;font-weight:800;text-align:center;margin:8px 0 26px}
+  .teams{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .team{height:330px;border-radius:16px;background:#fff;border:5px solid var(--ink);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;
+    box-shadow:0 8px 0 var(--ink);transition:transform .08s}
+  .team:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ink)}
+  .team .tn{font-size:28px;font-weight:800;letter-spacing:.2em}
+  .team .big{font-size:118px;font-weight:900;line-height:1}
+  .team .st{font-size:24px;font-weight:700;color:var(--red2)}
+  .team .rn{font-size:26px;font-weight:800;background:var(--pine);color:var(--paper);padding:6px 16px;border-radius:30px;margin-top:6px}
+  .team.locked{background:#efe6d2;border-style:dashed;box-shadow:none;opacity:.8}
+  .team.locked .st{color:var(--red)}
+  .team.locked .rn{background:var(--red)}
+  .team.done{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+  .team.done .st{color:var(--gold)}
+  .stamp{position:absolute;top:18px;right:-8px;transform:rotate(14deg);border:5px solid var(--red);color:var(--red);
+    font-weight:900;font-size:26px;padding:2px 10px;letter-spacing:.1em;background:rgba(255,255,255,.85)}
+
+  /* entry */
+  .entryTop{display:flex;align-items:center;gap:26px;margin-bottom:18px}
+  .badge{width:150px;height:150px;border:6px solid var(--ink);border-radius:16px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-weight:900}
+  .badge small{font-size:22px;letter-spacing:.2em}
+  .badge b{font-size:84px;line-height:1}
+  .entryTop h2{margin:0;font-size:50px}
+  .entryTop p{margin:6px 0 0;font-size:28px;color:var(--gray);font-weight:600}
+  .entryBody{display:flex;gap:44px;align-items:flex-start}
+  .dotsWrap{flex:1;padding-top:10px}
+  .dotsLabel{font-size:28px;font-weight:700;margin-bottom:16px}
+  .dots{display:flex;gap:18px;margin-bottom:28px}
+  .dot{width:92px;height:118px;border:5px solid var(--ink);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:64px}
+  .dots.small{gap:12px}.dots.small .dot{width:72px;height:100px}
+  .dot.filled::after{content:"";width:34px;height:34px;border-radius:50%;background:var(--ink)}
+  .tip{font-size:25px;line-height:1.35;color:var(--gray);font-weight:600;max-width:470px}
+  .keypad{display:grid;grid-template-columns:repeat(3,170px);gap:16px}
+  .key{height:118px;border-radius:16px;background:#fff;border:5px solid var(--ink);font-size:60px;font-weight:900;color:var(--ink);box-shadow:0 7px 0 var(--ink)}
+  .key:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
+  .key.go{background:var(--pine);color:#fff;border-color:var(--pine);box-shadow:0 7px 0 #061710;font-size:40px}
+  .key.go[disabled]{opacity:.35}
+  .key.del{font-size:44px}
+  .cancel{position:absolute;left:40px;bottom:30px;font-size:28px;font-weight:800;padding:18px 34px;border-radius:40px;background:var(--paper2);color:var(--ink);border:4px solid var(--ink)}
+  .timer{position:absolute;right:40px;bottom:44px;font-size:24px;color:var(--gray);font-weight:700}
+
+  /* result */
+  .result{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding-bottom:60px}
+  .result .bigstamp{font-size:108px;font-weight:900;border:12px solid currentColor;padding:6px 40px;border-radius:12px;transform:rotate(-6deg);margin-bottom:46px;letter-spacing:.06em}
+  .result h3{font-size:56px;margin:0 0 18px}
+  .result p{font-size:36px;margin:8px 0;max-width:960px;line-height:1.35;font-weight:600}
+  .ok{color:var(--pine3)} .no{color:var(--red)}
+  .nextSt{display:inline-block;background:var(--pine);color:#fff;font-size:54px;font-weight:900;padding:14px 40px;border-radius:16px;margin:10px 0 18px}
+  .hintBox{background:#fff;border:5px dashed var(--red);border-radius:16px;padding:26px 34px;font-size:36px;font-weight:700;max-width:980px;line-height:1.35;color:var(--ink)}
+  .stamped{animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes stamp{from{transform:scale(2.4) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+
+  /* board */
+  #board{position:absolute;left:1260px;top:36px;width:620px;height:1008px}
+  #board h1{margin:0 0 2px;font-size:30px;letter-spacing:.3em;text-align:center;color:var(--mint)}
+  #board .sub{text-align:center;font-size:22px;opacity:.8;margin-bottom:6px}
+  #scene{display:block;margin:2px auto 8px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #sleigh{transition:transform 1.4s cubic-bezier(.3,1.2,.5,1)}
+  #meter{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:8px;height:66px}
+  #miniHeart{transition:transform 1.2s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 60%;overflow:visible}
+  #heartPct{font-size:46px;font-weight:900;line-height:1}
+  #heartLbl{font-size:21px;font-weight:700;opacity:.9}
+  .rows{display:flex;flex-direction:column;gap:5px}
+  .row{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.07);border-radius:12px;padding:4px 16px}
+  .row .lab{width:100px;font-weight:800;font-size:24px}
+  .cells{display:flex;gap:7px}
+  .cell{width:34px;height:34px;border-radius:8px;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:rgba(255,255,255,.55)}
+  .cell.c{background:var(--mint);border-color:var(--mint);color:var(--pine)}
+  .stars{margin-left:auto;font-size:24px;color:var(--gold);min-width:96px;text-align:right;font-weight:800}
+
+  /* overlays */
+  .overlay{position:absolute;inset:0;display:none;z-index:50}
+  .overlay.on{display:flex}
+  #freeze{background:rgba(7,21,16,.94);flex-direction:column;align-items:center;justify-content:center;color:#fff}
+  #freeze h1{font-size:190px;margin:0;letter-spacing:.06em;color:var(--gold)}
+  #freeze p{font-size:56px;margin:10px 0 0;font-weight:700}
+  #finale{background:radial-gradient(circle at 50% 40%,#2a5c46,#0a1d16 70%);flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  #finale h1{font-size:120px;margin:0;color:var(--gold);letter-spacing:.05em}
+  #finale h2{font-size:52px;margin:14px 0 30px}
+  #finale .verdict{background:var(--paper);color:var(--ink);border-radius:20px;padding:34px 54px;max-width:1300px;font-size:46px;font-weight:700;line-height:1.35}
+  #finale .fstats{margin-top:30px;font-size:34px;font-weight:700;color:var(--mint)}
+  #lockBtn.holding{background:var(--gold);color:var(--ink);transform:scale(1.3);transition:transform 1.5s linear,background 1.5s}
+  #lockBtn{position:absolute;right:14px;bottom:10px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font-size:26px;z-index:40}
+  #fsBtn{position:absolute;right:80px;bottom:10px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font-size:26px;z-index:40}
+
+  /* PIN + teacher panel */
+  #pinOv{background:rgba(0,0,0,.75);align-items:center;justify-content:center}
+  .pinBox{background:var(--paper);color:var(--ink);border-radius:20px;padding:30px 40px;text-align:center}
+  .pinBox h3{margin:0 0 14px;font-size:34px}
+  .pinBox .dots{justify-content:center}
+  .pinBox .dot{width:70px;height:86px}
+  #panelOv{background:rgba(0,0,0,.6);align-items:center;justify-content:center}
+  .panel{background:var(--paper);color:var(--ink);border-radius:20px;width:1760px;height:980px;padding:26px 34px;position:relative;overflow:hidden}
+  .panel h2{margin:0;font-size:38px}
+  .panel .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .panel .note{font-size:20px;color:var(--gray);font-weight:600}
+  .pgrid{border-collapse:separate;border-spacing:8px 4px;margin-top:0}
+  .pgrid th{font-size:19px;text-align:center;padding:2px 4px}
+  .pgrid td{text-align:center}
+  .pgrid td.tl{font-weight:900;font-size:26px;text-align:left;padding-right:10px}
+  .pc{width:160px;height:46px;border-radius:12px;border:3px solid var(--ink);background:#fff;font-size:20px;font-weight:800;color:var(--ink);line-height:1;position:relative;white-space:nowrap}
+  .pc.c{background:#d6f2e1}
+  .pc .star{font-size:26px;color:#b9b2a3;margin-right:6px;vertical-align:-3px}
+  .pc.s .star{color:#d49a00}
+  .pc.s{background:#fff4cf;border-color:#d49a00}
+  .pc.lock{opacity:.35}
+  .pc .tries{position:absolute;right:5px;top:3px;font-size:14px;color:var(--red);font-weight:800}
+  .pbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+  .pb{text-decoration:none;display:inline-block;font-size:22px;font-weight:800;padding:12px 22px;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
+  .pb.red{background:var(--red);border-color:var(--red);color:#fff}
+  .pb.green{background:var(--pine);border-color:var(--pine);color:#fff}
+  .pb.on{background:var(--ink);color:#fff}
+  .sizes{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .sz{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:12px;padding:5px 8px;font-weight:800;font-size:18px;background:#fff}
+  .sz button{width:34px;height:34px;border-radius:8px;background:var(--paper2);font-size:24px;font-weight:900;color:var(--ink)}
+  .closeX{position:absolute;right:22px;top:18px;font-size:28px;font-weight:900;width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff}
+  .tabs{display:flex;gap:10px}
+  /* teacher window mode */
+  body.teacherMode #stage{background:#e9dfc8}
+  body.teacherMode #terminal, body.teacherMode #board, body.teacherMode #lockBtn, body.teacherMode #fsBtn{display:none}
+  body.teacherMode #panelOv{display:flex;background:transparent}
+  body.teacherMode .closeX{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="snow"></div>
+
+  <div id="terminal">
+    <div class="tabhead"><span class="t1 mono">THE GREAT SLEIGH RELAY</span><span class="t2">LOADING DOCK</span></div>
+
+    <div class="screen on" id="sIdle">
+      <div class="prompt">Runner, tap your crew!</div>
+      <div class="teams" id="teamGrid"></div>
+    </div>
+
+    <div class="screen" id="sEntry">
+      <div class="entryTop">
+        <div class="badge"><small>CREW</small><b id="eTeam">1</b></div>
+        <div><h2 id="eTitle">Station 1 · Suspect Profile</h2><p id="eSkill">Character evidence</p></div>
+      </div>
+      <div class="entryBody">
+        <div class="dotsWrap">
+          <div class="dotsLabel" id="eLabel">Type your team's code</div>
+          <div class="dots" id="eDots"></div>
+          <div class="tip" id="eTip"></div>
+        </div>
+        <div class="keypad" id="keypad"></div>
+      </div>
+      <button class="cancel" id="cancelBtn">✕ Wrong crew</button>
+      <div class="timer" id="eTimer"></div>
+    </div>
+
+    <div class="screen" id="sResult"><div class="result" id="resultBox"></div></div>
+  </div>
+
+  <div id="board">
+    <h1>GET THE GIFTS HOME</h1>
+    <div class="sub">Every correct code loads a present onto the class sleigh</div>
+    <svg id="scene" viewBox="0 0 600 464" width="620" height="479">
+      <defs>
+        <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
+        <filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".6"/></filter>
+      </defs>
+      <image href="assets/mountain.jpg" x="0" y="0" width="600" height="464" preserveAspectRatio="xMidYMid slice"/>
+      <ellipse id="townGlow" cx="400" cy="365" rx="200" ry="95" fill="url(#glow)" opacity="0"/>
+      <path id="trail" d="M150,156 C118,160 112,178 150,186 S250,205 290,228 S350,255 335,268 S300,288 330,302 S375,322 365,348"
+            fill="none" stroke="none"/>
+      <path id="trailDone" d="M150,156 C118,160 112,178 150,186 S250,205 290,228 S350,255 335,268 S300,288 330,302 S375,322 365,348"
+            fill="none" stroke="#ffe08a" stroke-width="3.5" stroke-linecap="round" opacity=".85" style="transition:stroke-dashoffset 1.4s"/>
+      <g id="sleigh" filter="url(#sh)"><g transform="scale(.62)">
+        <g id="gifts"></g>
+        <path d="M-30,-4 L22,-4 Q32,-4 32,-18 L36,-18 Q38,4 20,6 L-26,6 Q-34,6 -30,-4Z" fill="#c8312f" stroke="#5a1210" stroke-width="2"/>
+        <path d="M-34,12 L26,12 Q40,12 42,2" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round"/>
+        <line x1="-20" y1="6" x2="-20" y2="12" stroke="#f2c14e" stroke-width="3"/><line x1="14" y1="6" x2="14" y2="12" stroke="#f2c14e" stroke-width="3"/>
+      </g></g>
+    </svg>
+    <div id="meter">
+      <svg id="miniHeart" viewBox="0 0 100 92" width="70" height="64"><path d="M50,88 C22,67 3,50 3,29 C3,13 15,3 29,3 C39,3 46,9 50,17 C54,9 61,3 71,3 C85,3 97,13 97,29 C97,50 78,67 50,88 Z" fill="#e5453e" stroke="#f6efe0" stroke-width="4"/></svg>
+      <div><div id="heartPct">0%</div><div id="heartLbl">0 of 64 presents home</div></div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+
+  <button id="fsBtn" title="Full screen">⛶</button>
+  <button id="lockBtn" title="Teacher: press and hold">⚙</button>
+
+  <div class="overlay" id="freeze"><h1>FREEZE!</h1><p>Sleigh crews, eyes on your teacher.</p></div>
+  <div class="overlay" id="finale">
+    <h1>THE GIFTS ARE HOME!</h1>
+    <h2>The sleigh made it all the way down the mountain.</h2>
+    <div class="verdict">One last question for every crew: What lesson does this story teach us?<br>Talk it over. Be ready to prove it with evidence from the story.</div>
+    <div class="fstats" id="fstats"></div>
+  </div>
+
+  <div class="overlay" id="pinOv">
+    <div class="pinBox">
+      <h3>Teacher PIN</h3>
+      <div class="dots" id="pinDots"></div>
+      <div class="keypad" id="pinPad" style="grid-template-columns:repeat(3,120px)"></div>
+      <div style="margin-top:16px"><button class="pb" id="pinCancel">Cancel</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="panelOv">
+    <div class="panel">
+      <button class="closeX" id="panelClose">✕</button>
+      <div class="ph">
+        <div><h2>Teacher Panel</h2>
+          <div class="note" id="pnote">Tap a ★ to award a Proof Note star. Red numbers = wrong tries.</div></div>
+      </div>
+      <table class="pgrid" id="pgrid"></table>
+      <div class="pbtns">
+        <button class="pb" id="editBtn">✎ Fix progress: OFF</button>
+        <button class="pb" id="freezeBtn">❄ Freeze screen</button>
+        <button class="pb green" id="finaleBtn">♥ Show finale</button>
+        <button class="pb" id="muteBtn">🔊 Sound on</button>
+        <button class="pb" id="teamsMinus" style="padding:16px 18px">−</button><button class="pb on" id="teamsLbl" style="pointer-events:none">8 crews</button><button class="pb" id="teamsPlus" style="padding:16px 18px">+</button>
+        <button class="pb" id="lockSetBtn">⏱ Wrong-answer lockout: 60s</button>
+        <button class="pb" id="teacherWinBtn">🖥 Open this panel in its own window</button>
+        <button class="pb red" id="resetBtn">⟲ Reset game</button>
+      </div>
+      <div class="note" style="margin-top:14px">🖨 Printables (open in a new tab, then print):</div>
+      <div class="pbtns" style="margin-top:6px">
+        <a class="pb" href="printables/stop-cards.pdf" target="_blank" rel="noopener">Stop Cards (8 pages, tape around the room)</a>
+        <a class="pb" href="printables/crew-sheets.pdf" target="_blank" rel="noopener">Crew Sheets (print double-sided)</a>
+        <a class="pb" href="printables/teacher-key.pdf" target="_blank" rel="noopener">Teacher Key</a>
+      </div>
+      <div class="note" style="margin-top:14px">Crew sizes (runner numbers cycle through these):</div>
+      <div class="sizes" id="sizes"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== DATA (generated from the same file as the printed team sheets) ===== */
+const CODES = {"1": {"1": "782", "2": "92", "3": "78", "4": "93856", "5": "31", "6": "849", "7": "36", "8": "8647"}, "2": {"1": "437", "2": "51", "3": "43", "4": "35624", "5": "85", "6": "679", "7": "71", "8": "1497"}, "3": {"1": "125", "2": "84", "3": "19", "4": "56793", "5": "42", "6": "428", "7": "49", "8": "6857"}, "4": {"1": "839", "2": "71", "3": "54", "4": "65382", "5": "32", "6": "687", "7": "16", "8": "6839"}, "5": {"1": "593", "2": "37", "3": "52", "4": "32148", "5": "96", "6": "641", "7": "58", "8": "1976"}, "6": {"1": "172", "2": "58", "3": "62", "4": "73864", "5": "28", "6": "726", "7": "28", "8": "1493"}, "7": {"1": "924", "2": "41", "3": "79", "4": "79214", "5": "65", "6": "782", "7": "17", "8": "4751"}, "8": {"1": "274", "2": "13", "3": "12", "4": "45796", "5": "27", "6": "289", "7": "25", "8": "2586"}};
+const STATIONS = [[1, "Summit Lookout", "Character", true], [2, "Snowy Ridge", "Setting", false], [3, "Icicle Bridge", "Problem", true], [4, "Switchback Trail", "Sequence + turning point", false], [5, "Pine Tree Pass", "Problem and solution", true], [6, "Frozen Pond", "Character and author's purpose", true], [7, "Town Gate", "Theme + evidence", false], [8, "Cocoa Cabin (Bonus)", "Book + holiday trivia", false]];   // [n, title, skill, evidence]
+const HINTS = {
+  1:"At least one answer is off. Q1: look for a FEELING, not a place or a later event. Q2: why would a disguise help? Q3: check the direction of the change.",
+  2:"At least one answer is off. Q1: what can he HEAR from up high? Q2: why is that night the best night for his plan?",
+  3:"At least one answer is off. Q1: pick the BIG problem, not one piece of it. Q2: what is he hoping the town will feel?",
+  4:"At least one answer is off. Are you sure your left-out event never happened? The turning point is when HE starts to change.",
+  5:"At least one answer is off. Did taking everything stop the holiday? For Q2, pick the WHOLE solution, not half of it.",
+  6:"At least one answer is off. Did the town ever find out? Think back to the excuse he gives about the tree.",
+  7:"At least one answer is off. Q1: does the story really teach that? Did it even happen? Q2: pick the detail that PROVES your lesson.",
+  8:"At least one answer is off. Check each question one at a time, using your crew's number for each letter."
+};
+const MAXT = 8, NS = 8, PIN_DEFAULT = "2580", KEY = "sleigh-relay-v1";
+
+/* ===== STATE (saved in this browser, shared with the teacher window) ===== */
+function fresh(){
+  const teams = {};
+  for(let t=1;t<=MAXT;t++) teams[t] = {size:4, cracked:{}, stars:{}, tries:{}, runner:1};
+  return {teams, teamCount:8, frozen:false, finale:false, muted:false, pin:PIN_DEFAULT, rev:0, subs:0};
+}
+let S = load();
+function load(){ try{ const j = JSON.parse(localStorage.getItem(KEY)); if(j && j.teams) return j; }catch(e){} return fresh(); }
+let bc = null; try{ bc = new BroadcastChannel(KEY); bc.onmessage = e => { S = e.data; renderAll(); }; }catch(e){}
+function save(){ S.rev++; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} try{ bc && bc.postMessage(S); }catch(e){} renderAll(); }
+window.addEventListener("storage", e => { if(e.key===KEY){ S = load(); renderAll(); } });
+
+const route = t => Array.from({length:NS}, (_,i) => ((t-1+i)%NS)+1);
+const current = t => route(t).find(n => !S.teams[t].cracked[n]) || null;
+const lockSecs = () => (S.lockSecs ?? 60);
+const lockLeft = t => { const T=S.teams[t]; if(!T.lockUntil) return 0; return Math.max(0, T.lockUntil - Date.now()); };
+const crackedCount = t => Object.values(S.teams[t].cracked).filter(Boolean).length;
+const starCount = t => Object.values(S.teams[t].stars).filter(Boolean).length;
+const nt = () => Math.min(MAXT, Math.max(2, S.teamCount||8));
+const totals = () => { let c=0,s=0; for(let t=1;t<=nt();t++){ c+=crackedCount(t); s+=starCount(t);} return {c,s}; };
+const pct = () => { const {c,s} = totals(); if(c>=nt()*NS) return 100; return Math.min(99, Math.round(100*(c + 0.5*s)/(nt()*NS))); };
+
+/* ===== SOUND (generated, no files) ===== */
+let AC=null;
+function tone(f, d, type="sine", v=.18, when=0){
+  if(S.muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + when;
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0+d);
+    o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0+d+.02);
+  }catch(e){}
+}
+const sClick = () => tone(660,.06,"triangle",.12);
+const sYes = () => { [523,659,784,1047].forEach((f,i)=>tone(f,.35,"triangle",.18,i*.11)); [2637,3136,2637,3136,2637].forEach((f,i)=>tone(f,.12,"sine",.05,.05+i*.07)); };
+const sNo = () => { tone(196,.35,"sawtooth",.1); tone(165,.45,"sawtooth",.1,.15); };
+const sDone = () => [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.5,"triangle",.18,i*.12));
+
+/* ===== SCALE 1920x1080 stage to any screen ===== */
+const stage = document.getElementById("stage");
+function fit(){ const s = Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform = `scale(${s}) translate(-50%,-50%)`; }
+addEventListener("resize", fit); fit();
+(function snow(){ const box = document.getElementById("snow");
+  for(let i=0;i<34;i++){ const f=document.createElement("div"); f.className="flake"; f.textContent="❄";
+    f.style.left=(Math.random()*1920)+"px"; f.style.fontSize=(10+Math.random()*22)+"px";
+    f.style.animationDuration=(12+Math.random()*18)+"s"; f.style.animationDelay=(-Math.random()*30)+"s"; box.appendChild(f);} })();
+
+const $ = id => document.getElementById(id);
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id===id)); }
+
+/* ===== IDLE ===== */
+function renderIdle(){
+  const g = $("teamGrid"); g.innerHTML = ""; const N = nt();
+  g.style.gridTemplateColumns = `repeat(${N<=4?N:(N<=6?3:4)},1fr)`;
+  for(let t=1;t<=nt();t++){
+    const cur = current(t), b = document.createElement("button");
+    const lk = cur ? lockLeft(t) : 0;
+    b.className = "team" + (cur ? "" : " done") + (lk ? " locked" : "");
+    b.innerHTML = cur
+      ? (lk ? `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">STUCK IN THE SNOW</span><span class="rn">${Math.ceil(lk/1000)}s</span>`
+            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur}</span><span class="rn">Runner #${S.teams[t].runner}</span>`)
+      : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">ALL 8 LOADED</span><div class="stamp">HOME</div>`;
+    b.onclick = () => { if(cur && lockLeft(t)){ sNo(); lineMsg(t); return; } sClick(); if(cur) openEntry(t); else doneMsg(t); };
+    g.appendChild(b);
+  }
+}
+
+/* ===== ENTRY ===== */
+let E = null, eTimer = null;
+function openEntry(t){
+  const n = current(t), st = STATIONS[n-1], len = CODES[t][n].length;
+  E = {t, n, len, val:""};
+  $("eTeam").textContent = t;
+  $("eTitle").textContent = `Stop ${n} · ${st[1]}`;
+  $("eSkill").textContent = st[2];
+  $("eLabel").textContent = `Type your crew's ${len}-number code`;
+  $("eDots").classList.toggle("small", len>4);
+  $("eTip").textContent = n===4 ? "Q1's 4 numbers in order, then Q2. The code stays hidden as you type." : "One number per question, in order. The code stays hidden as you type.";
+  // shuffle digits so nobody can copy finger positions
+  const d = [0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5);
+  const kp = $("keypad"); kp.innerHTML = "";
+  d.slice(0,9).forEach(x => kp.appendChild(mkKey(x)));
+  const del = document.createElement("button"); del.className="key del"; del.textContent="⌫";
+  del.onclick = () => { sClick(); E.val = E.val.slice(0,-1); drawDots(); poke(); }; kp.appendChild(del);
+  kp.appendChild(mkKey(d[9]));
+  const go = document.createElement("button"); go.className="key go"; go.id="goKey"; go.textContent="CHECK";
+  go.onclick = submit; kp.appendChild(go);
+  drawDots(); show("sEntry"); poke();
+}
+function mkKey(x){ const k=document.createElement("button"); k.className="key"; k.textContent=x;
+  k.onclick=()=>{ if(E.val.length<E.len){ sClick(); E.val+=x; drawDots(); poke(); } }; return k; }
+function drawDots(){
+  const d=$("eDots"); d.innerHTML="";
+  for(let i=0;i<E.len;i++){ const x=document.createElement("div"); x.className="dot"+(i<E.val.length?" filled":""); d.appendChild(x); }
+  const g=$("goKey"); if(g) g.disabled = E.val.length!==E.len;
+}
+function poke(){ clearInterval(eTimer); let left=25; $("eTimer").textContent="";
+  eTimer=setInterval(()=>{ left--; $("eTimer").textContent = left<=10 ? `Closing in ${left}…` : ""; if(left<=0){ clearInterval(eTimer); toIdle(); } },1000); }
+$("cancelBtn").onclick = () => { sClick(); toIdle(); };
+function toIdle(){ clearInterval(eTimer); clearTimeout(rTimer); E=null; renderIdle(); show("sIdle"); }
+
+/* ===== RESULT ===== */
+let rTimer=null;
+function submit(){
+  if(!E || E.val.length!==E.len) return;
+  clearInterval(eTimer);
+  const {t,n,val} = E, T = S.teams[t], ok = val === CODES[t][n];
+  S.subs = (S.subs||0) + 1;
+  T.runner = (T.runner % T.size) + 1;           // next trip = next runner
+  const box = $("resultBox");
+  if(ok){
+    T.cracked[n] = true; save();
+    const nx = current(t), ev = STATIONS[n-1][3];
+    if(nx){
+      sYes();
+      box.innerHTML = `<div class="bigstamp ok stamped">LOADED!</div>
+        <h3>Crew ${t} loaded Stop ${n} onto the sleigh!</h3>
+        <div class="nextSt">Next: Stop ${nx}</div>
+        ${ev ? `<p>Proof Note done? Your teacher can award a ★ bonus star.</p>` : ``}
+        <p>Next trip: <b>Runner #${T.runner}</b></p>`;
+    } else {
+      sDone();
+      box.innerHTML = `<div class="bigstamp ok stamped">ALL 8 LOADED!</div>
+        <h3>Crew ${t} finished the whole route!</h3>
+        <p>Go back over your Proof Notes and make sure each one has real evidence from the story.</p>`;
+    }
+    if(totals().c >= nt()*NS){ setTimeout(()=>{ S.finale=true; save(); }, 3500); }
+  } else {
+    T.tries[n] = (T.tries[n]||0) + 1; T.lockSub = S.subs; T.lockUntil = Date.now() + lockSecs()*1000; save(); sNo();
+    box.innerHTML = `<div class="bigstamp no stamped">SNOWDRIFT!</div>
+      <h3>Stuck! Take this hint back to your crew:</h3>
+      <div class="hintBox">${HINTS[n]}</div>
+      <p style="margin-top:22px"><b>Crew ${t} is stuck for ${lockSecs()} seconds,</b> then BACK of the line. Next trip: <b>Runner #${T.runner}</b></p>
+      <p style="font-size:26px;color:var(--gray)">Forgot the hint? Tap your crew's button to see it again.</p>`;
+  }
+  E=null; show("sResult");
+  rTimer = setTimeout(toIdle, ok ? 3500 : 4500);
+}
+$("sResult").onclick = toIdle;   // tap to skip
+function lineMsg(t){
+  const n = current(t);
+  $("resultBox").innerHTML = `<div class="bigstamp no">STILL STUCK</div><h3>Crew ${t}: here's your hint again</h3>
+    <div class="hintBox">${HINTS[n]}</div>
+    <p style="margin-top:18px">Try again in <b>${Math.ceil(lockLeft(t)/1000)} seconds</b>, from the back of the line.</p>`;
+  show("sResult"); clearTimeout(rTimer); rTimer=setTimeout(toIdle,4500);
+}
+function doneMsg(t){
+  $("resultBox").innerHTML = `<div class="bigstamp ok">HOME!</div><h3>Crew ${t} has loaded every stop.</h3>
+    <p>Double-check your Proof Notes while the other crews finish.</p>`;
+  show("sResult"); rTimer=setTimeout(toIdle,4000);
+}
+
+/* ===== BOARD ===== */
+function renderBoard(){
+  const p = pct(), {c,s} = totals();
+  const tr = $("trail"), L_ = tr.getTotalLength(), pt = tr.getPointAtLength(L_*p/100);
+  const pt2 = tr.getPointAtLength(Math.min(L_, L_*p/100+4)), ang = Math.atan2(pt2.y-pt.y, pt2.x-pt.x)*180/Math.PI;
+  const a = Math.max(-35, Math.min(35, ang));
+  $("sleigh").setAttribute("transform", `translate(${pt.x},${pt.y-6}) rotate(${a}) scale(${pt2.x<pt.x?-1:1},1)`);
+  const nG = Math.min(9, Math.ceil(9*p/100)), cols=["#f2c14e","#2f8a5f","#3d6fb6","#e5453e","#f6efe0"];
+  let gh=""; for(let i=0;i<nG;i++){ const x=-26+(i%4)*12+(Math.floor(i/4)%2)*6, y=-16-Math.floor(i/4)*11;
+    gh+=`<rect x="${x}" y="${y}" width="11" height="11" rx="1.5" fill="${cols[i%5]}" stroke="#1d1a16" stroke-width="1"/><line x1="${x+5.5}" y1="${y}" x2="${x+5.5}" y2="${y+11}" stroke="#c8312f" stroke-width="1.6"/>`; }
+  $("gifts").innerHTML = gh;
+  $("townGlow").setAttribute("opacity", (0.15 + 0.85*p/100).toFixed(2));
+  const td=$("trailDone"); td.style.strokeDasharray = L_; td.style.strokeDashoffset = L_*(1-p/100);
+  $("miniHeart").style.transform = `scale(${0.6 + 0.5*p/100})`;
+  $("heartPct").textContent = p + "%";
+  $("heartLbl").textContent = `${c} of ${nt()*NS} presents home · ★ ${s} proof star${s===1?"":"s"}`;
+  const r = $("rows"); r.innerHTML = "";
+  for(let t=1;t<=nt();t++){
+    const row = document.createElement("div"); row.className="row";
+    let cells = ""; for(let n=1;n<=NS;n++) cells += `<div class="cell${S.teams[t].cracked[n]?" c":""}">${n}</div>`;
+    const k = starCount(t);
+    row.innerHTML = `<div class="lab">Crew ${t}</div><div class="cells">${cells}</div><div class="stars">${k?"★".repeat(k):""}</div>`;
+    r.appendChild(row);
+  }
+  $("freeze").classList.toggle("on", !!S.frozen);
+  $("finale").classList.toggle("on", !!S.finale);
+  $("fstats").textContent = `${c} presents home · ★ ${s} proof stars`;
+}
+
+/* ===== TEACHER PIN ===== */
+let pinVal="";
+let holdT=null;
+const lb=$("lockBtn");
+lb.addEventListener("pointerdown", e => { e.preventDefault(); lb.classList.add("holding"); holdT=setTimeout(()=>{ lb.classList.remove("holding"); openPanel(); }, 1500); });
+["pointerup","pointerleave","pointercancel"].forEach(ev => lb.addEventListener(ev, () => { clearTimeout(holdT); lb.classList.remove("holding"); }));
+$("pinCancel").onclick = () => $("pinOv").classList.remove("on");
+(function(){ const pp=$("pinPad"); [1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(x=>{ const b=document.createElement("button");
+  b.className="key"; b.style.height="96px"; b.textContent=x; if(x===""){b.style.visibility="hidden";}
+  b.onclick=()=>{ if(x==="⌫") pinVal=pinVal.slice(0,-1); else if(pinVal.length<4) pinVal+=x; drawPin();
+    if(pinVal.length===4){ if(pinVal===S.pin){ $("pinOv").classList.remove("on"); openPanel(); } else { sNo(); pinVal=""; setTimeout(drawPin,150);} } };
+  pp.appendChild(b); }); })();
+function drawPin(){ const d=$("pinDots"); d.innerHTML=""; for(let i=0;i<4;i++){ const x=document.createElement("div"); x.className="dot"+(i<pinVal.length?" filled":""); d.appendChild(x);} }
+
+/* ===== TEACHER PANEL ===== */
+let editMode=false;
+function openPanel(){ renderPanel(); $("panelOv").classList.add("on"); }
+$("panelClose").onclick = () => $("panelOv").classList.remove("on");
+function renderPanel(){
+  let h = `<tr><th></th>${STATIONS.map(s=>`<th>Stop ${s[0]}<br><span style="font-weight:600;font-size:15px">${s[1]}</span></th>`).join("")}<th>Runner</th></tr>`;
+  for(let t=1;t<=nt();t++){
+    const T=S.teams[t];
+    h += `<tr><td class="tl">Crew ${t}</td>`;
+    for(let n=1;n<=NS;n++){
+      const ev=STATIONS[n-1][3], c=!!T.cracked[n], s=!!T.stars[n], tr=T.tries[n]||0;
+      const lab = c ? "✓ loaded" : (current(t)===n ? "▶ here" : "–");
+      h += `<td><button class="pc${c?" c":""}${ev&&s?" s":""}" data-t="${t}" data-n="${n}">
+        ${tr?`<span class="tries">${tr}✗</span>`:""}${ev?`<span class="star">★</span>`:""}${lab}</button></td>`;
+    }
+    h += `<td style="font-weight:800;font-size:22px">#${T.runner}</td></tr>`;
+  }
+  $("pgrid").innerHTML = h;
+  $("pgrid").querySelectorAll(".pc").forEach(b => b.onclick = () => {
+    const t=+b.dataset.t, n=+b.dataset.n, T=S.teams[t];
+    if(editMode){ T.cracked[n]=!T.cracked[n]; if(!T.cracked[n]) T.stars[n]=false; }
+    else if(STATIONS[n-1][3]){ T.stars[n]=!T.stars[n]; if(T.stars[n]) sYes(); }
+    save();
+  });
+  $("editBtn").textContent = "✎ Fix progress: " + (editMode?"ON (tap a box to load / unload)":"OFF");
+  $("editBtn").classList.toggle("on", editMode);
+  $("pnote").textContent = editMode ? "Fix mode: tap any box to mark it loaded or not loaded." :
+    "Tap a ★ box to award (or remove) a Proof Note star. Red numbers = wrong tries.";
+  $("freezeBtn").textContent = S.frozen ? "▶ Unfreeze screen" : "❄ Freeze screen";
+  $("finaleBtn").textContent = S.finale ? "✕ Hide finale" : "♥ Show finale";
+  $("muteBtn").textContent = S.muted ? "🔇 Sound off" : "🔊 Sound on";
+  $("teamsLbl").textContent = `${nt()} crews playing`;
+  $("lockSetBtn").textContent = `⏱ Wrong-answer lockout: ${lockSecs()}s`;
+  const sz=$("sizes"); sz.innerHTML="";
+  for(let t=1;t<=nt();t++){ const d=document.createElement("div"); d.className="sz";
+    d.innerHTML=`Crew ${t}: <button>−</button><span>${S.teams[t].size}</span><button>+</button>`;
+    const [m,p]=d.querySelectorAll("button");
+    m.onclick=()=>{ const T=S.teams[t]; T.size=Math.max(2,T.size-1); if(T.runner>T.size) T.runner=1; save(); };
+    p.onclick=()=>{ const T=S.teams[t]; T.size=Math.min(6,T.size+1); save(); };
+    sz.appendChild(d); }
+}
+$("editBtn").onclick = () => { editMode=!editMode; renderPanel(); };
+$("freezeBtn").onclick = () => { S.frozen=!S.frozen; save(); };
+$("finaleBtn").onclick = () => { S.finale=!S.finale; if(S.finale) sDone(); save(); };
+$("muteBtn").onclick = () => { S.muted=!S.muted; save(); };
+$("teamsMinus").onclick = () => { S.teamCount = Math.max(2, nt()-1); save(); };
+$("teamsPlus").onclick = () => { S.teamCount = Math.min(MAXT, nt()+1); save(); };
+$("lockSetBtn").onclick = () => { const o=[0,30,60,90,120]; S.lockSecs = o[(o.indexOf(lockSecs())+1)%o.length]; save(); };
+$("resetBtn").onclick = () => { if(confirmTwice()){ const keep={muted:S.muted,pin:S.pin,lockSecs:S.lockSecs,teamCount:S.teamCount, sizes:Object.fromEntries(Object.entries(S.teams).map(([k,v])=>[k,v.size]))};
+  S=fresh(); S.muted=keep.muted; S.pin=keep.pin; S.lockSecs=keep.lockSecs; S.teamCount=keep.teamCount; for(const k in keep.sizes) S.teams[k].size=keep.sizes[k]; save(); } };
+let resetArm=0;
+function confirmTwice(){ const now=Date.now(); if(now-resetArm<4000){ resetArm=0; $("resetBtn").textContent="⟲ Reset game"; return true; }
+  resetArm=now; $("resetBtn").textContent="Tap again to erase ALL progress"; setTimeout(()=>{ $("resetBtn").textContent="⟲ Reset game"; },4000); return false; }
+$("teacherWinBtn").onclick = () => { try{ window.open(location.href.split("#")[0]+"#teacher","casefileTeacher","width=1500,height=860"); }catch(e){} };
+$("fsBtn").onclick = () => { const d=document.documentElement; try{ if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); }catch(e){} };
+
+/* ===== RENDER ===== */
+function renderAll(){
+  renderBoard();
+  if($("sIdle").classList.contains("on")) renderIdle();
+  if($("panelOv").classList.contains("on") || document.body.classList.contains("teacherMode")) renderPanel();
+}
+document.addEventListener("contextmenu", e => e.preventDefault());
+if(location.hash==="#teacher"){ document.body.classList.add("teacherMode"); $("teacherWinBtn").style.display="none"; document.title="Teacher Panel · Sleigh Relay"; }
+addEventListener("hashchange", () => location.reload());
+setInterval(()=>{ if($("sIdle").classList.contains("on") && Object.keys(S.teams).some(t=>lockLeft(+t))) renderIdle(); }, 1000);
+renderAll(); renderIdle();
+</script>
+</body>
+</html>
