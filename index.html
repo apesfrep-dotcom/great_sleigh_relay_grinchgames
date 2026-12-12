@@ -42,7 +42,13 @@
   .team .big{font-size:118px;font-weight:900;line-height:1}
   .team .st{font-size:24px;font-weight:700;color:var(--red2)}
   .team .rn{font-size:26px;font-weight:800;background:var(--pine);color:var(--paper);padding:6px 16px;border-radius:30px;margin-top:6px}
+  .team.scenic{color:#fff;background-size:cover;background-position:center;border-color:#1d1a16}
+  .team.scenic .tn,.team.scenic .big{text-shadow:0 3px 12px rgba(0,0,0,.85)}
+  .team.scenic .st{color:#fff;background:rgba(200,49,47,.92);padding:5px 14px;border-radius:22px;font-size:21px;max-width:92%;text-align:center;line-height:1.2;box-shadow:0 3px 8px rgba(0,0,0,.4)}
   .team.locked{background:#efe6d2;border-style:dashed;box-shadow:none;opacity:.8}
+  .team.scenic.locked{opacity:1;border-color:var(--red)}
+  .team.scenic.locked .st{background:#fff;color:var(--red)}
+  .team.scenic.locked .rn{background:var(--red);color:#fff}
   .team.locked .st{color:var(--red)}
   .team.locked .rn{background:var(--red)}
   .idleBar{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:24px}
@@ -56,13 +62,15 @@
     font-weight:900;font-size:26px;padding:2px 10px;letter-spacing:.1em;background:rgba(255,255,255,.85)}
 
   /* entry */
-  .entryTop{display:flex;align-items:center;gap:26px;margin-bottom:18px}
+  .entryTop{display:flex;align-items:center;gap:26px;margin-bottom:18px;padding:18px 22px;border-radius:18px;background-size:cover;background-position:center 35%;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .entryTop .badge{background:rgba(255,255,255,.92);color:var(--ink);border-color:#fff}
+  .entryTop h2{text-shadow:0 3px 12px rgba(0,0,0,.8)}
   .badge{width:150px;height:150px;border:6px solid var(--ink);border-radius:16px;display:flex;flex-direction:column;
     align-items:center;justify-content:center;font-weight:900}
   .badge small{font-size:22px;letter-spacing:.2em}
   .badge b{font-size:84px;line-height:1}
   .entryTop h2{margin:0;font-size:50px}
-  .entryTop p{margin:6px 0 0;font-size:28px;color:var(--gray);font-weight:600}
+  .entryTop p{margin:6px 0 0;font-size:28px;color:#f6efe0;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.8)}
   .entryBody{display:flex;gap:44px;align-items:flex-start}
   .dotsWrap{flex:1;padding-top:10px}
   .dotsLabel{font-size:28px;font-weight:700;margin-bottom:16px}
@@ -185,7 +193,7 @@
     </div>
 
     <div class="screen" id="sEntry">
-      <div class="entryTop">
+      <div class="entryTop" id="entryTop">
         <div class="badge"><small>CREW</small><b id="eTeam">1</b></div>
         <div><h2 id="eTitle">Station 1 · Suspect Profile</h2><p id="eSkill">Character evidence</p></div>
       </div>
@@ -354,10 +362,11 @@ function renderIdle(){
   for(let t=1;t<=nt();t++){
     const cur = current(t), b = document.createElement("button");
     const lk = cur ? lockLeft(t) : 0;
-    b.className = "team" + (cur ? "" : " done") + (lk ? " locked" : "");
+    b.className = "team" + (cur ? " scenic" : " done") + (lk ? " locked" : "");
+    if(cur) b.style.backgroundImage = lk ? `linear-gradient(rgba(20,30,45,.72), rgba(20,30,45,.72)), url(assets/stops/stop${cur}.jpg)` : `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.05) 40%, rgba(0,0,0,.7)), url(assets/stops/stop${cur}.jpg)`;
     b.innerHTML = cur
       ? (lk ? `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">STUCK IN THE SNOW</span><span class="rn">${Math.ceil(lk/1000)}s</span>`
-            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur}</span>`)
+            : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">Stop ${cur} · ${STATIONS[cur-1][1].replace(" (Bonus)","")}</span>`)
       : `<span class="tn">CREW</span><span class="big">${t}</span><span class="st">ALL 8 LOADED</span><div class="stamp">HOME</div>`;
     b.onclick = () => { if(cur && lockLeft(t)){ sNo(); lineMsg(t); return; } sClick(); if(cur) openEntry(t); else doneMsg(t); };
     g.appendChild(b);
@@ -372,6 +381,7 @@ function openEntry(t){
   $("eTeam").textContent = t;
   $("eTitle").textContent = `Stop ${n} · ${st[1]}`;
   $("eSkill").textContent = st[2];
+  $("entryTop").style.backgroundImage = `linear-gradient(90deg, rgba(10,20,30,.75), rgba(10,20,30,.25)), url(assets/stops/stop${n}.jpg)`;
   $("eLabel").textContent = `Type your crew's ${len}-number code`;
   $("eDots").classList.toggle("small", len>4);
   $("eTip").textContent = n===4 ? "Q1's 4 numbers in order, then Q2. The code stays hidden as you type." : "One number per question, in order. The code stays hidden as you type.";
